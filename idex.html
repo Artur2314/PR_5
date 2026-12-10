@@ -1,1 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="HR-платформа «Команда» — база сотрудников, онбординг, отпуска и структура компании." />
+  <title>HR-платформа «Команда»</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 
+  <!-- Тема до рендера DOM -->
+  <script>
+    (function () {
+      var saved = localStorage.getItem("theme");
+      var theme = saved || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      document.documentElement.setAttribute("data-theme", theme);
+      var accent = localStorage.getItem("accent");
+      if (accent) {
+        document.documentElement.style.setProperty("--accent", accent);
+        var hex = accent.replace("#", "");
+        if (hex.length === 6) {
+          var r = parseInt(hex.substring(0, 2), 16);
+          var g = parseInt(hex.substring(2, 4), 16);
+          var b = parseInt(hex.substring(4, 6), 16);
+          document.documentElement.style.setProperty("--accent-rgb", r + "," + g + "," + b);
+        }
+      }
+    })();
+  </script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к основному контенту</a>
+
+  <div class="app-shell">
+    <!-- ============ ШАПКА ============ -->
+    <header class="app-header">
+      <button class="hamburger" id="hamburger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="sidebar">
+        <span></span><span></span><span></span>
+      </button>
+      <a class="brand" href="#" aria-label="HR-платформа Команда — на главную">
+        <figure class="brand__logo" aria-hidden="true">HR</figure>
+        <span class="brand__name">Команда</span>
+      </a>
+
+      <div class="app-header__actions">
+        <!-- Dropdown-меню профиля -->
+        <div class="dropdown" id="profileDropdown">
+          <button class="btn btn--secondary dropdown__trigger" type="button"
+                  id="profileTrigger" aria-haspopup="menu" aria-expanded="false" aria-controls="profileMenu">
+            <span aria-hidden="true">👤</span>
+            <span class="dropdown__label">Профиль</span>
+          </button>
+          <ul class="dropdown__menu" id="profileMenu" role="menu" aria-labelledby="profileTrigger" hidden>
+            <li role="none"><a role="menuitem" href="#profile" class="dropdown__item">Мой профиль</a></li>
+            <li role="none"><a role="menuitem" href="#settings" class="dropdown__item">Настройки</a></li>
+            <li role="none"><a role="menuitem" href="#notifications" class="dropdown__item">Уведомления</a></li>
+            <li role="separator" class="dropdown__separator"></li>
+            <li role="none"><button role="menuitem" type="button" class="dropdown__item" id="logoutBtn">Выйти</button></li>
+          </ul>
+        </div>
+
+        <label class="theme-switcher" for="themeSelect">
+          <span class="visually-hidden">Выбор темы</span>
+          <select id="themeSelect" class="select select--compact">
+            <option value="light">Светлая</option>
+            <option value="dark">Тёмная</option>
+            <option value="corporate">Corporate Blue</option>
+          </select>
+        </label>
+
+        <label class="accent-picker" for="accentPicker">
+          <span class="visually-hidden">Акцентный цвет</span>
+          <input type="color" id="accentPicker" value="#6c5ce7" aria-label="Выбор акцентного цвета" />
+        </label>
+      </div>
+    </header>
+
+    <div class="overlay" id="overlay" hidden></div>
+
+    <!-- ============ САЙДБАР ============ -->
+    <aside class="app-sidebar" id="sidebar">
+      <nav aria-label="Основная навигация">
+        <ul class="nav">
+          <li><a class="nav__link is-active" href="#employees" data-view="employees"><span aria-hidden="true">👥</span> Сотрудники</a></li>
+          <li><a class="nav__link" href="#onboarding" data-view="onboarding"><span aria-hidden="true">🚀</span> Онбординг</a></li>
+          <li><a class="nav__link" href="#vacations" data-view="vacations"><span aria-hidden="true">🏖️</span> Отпуска</a></li>
+          <li><a class="nav__link" href="#structure" data-view="structure"><span aria-hidden="true">🏢</span> Структура</a></li>
+        </ul>
+      </nav>
+
+      <!-- Аккордеон «Справка» -->
+      <section class="accordion" aria-labelledby="helpAccordionTitle">
+        <h2 id="helpAccordionTitle" class="accordion__heading">Справка</h2>
+
+        <article class="accordion__item">
+          <h3 class="accordion__header">
+            <button type="button" class="accordion__trigger" aria-expanded="false" aria-controls="acc1" id="acc1-trigger">
+              <span>Как добавить сотрудника?</span>
+              <span class="accordion__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="accordion__panel" id="acc1" role="region" aria-labelledby="acc1-trigger" hidden>
+            <p>Нажмите кнопку «Добавить сотрудника» в разделе «Сотрудники» и заполните форму. Все обязательные поля отмечены звёздочкой.</p>
+          </div>
+        </article>
+
+        <article class="accordion__item">
+          <h3 class="accordion__header">
+            <button type="button" class="accordion__trigger" aria-expanded="false" aria-controls="acc2" id="acc2-trigger">
+              <span>Как оформить отпуск?</span>
+              <span class="accordion__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="accordion__panel" id="acc2" role="region" aria-labelledby="acc2-trigger" hidden>
+            <p>Перейдите в раздел «Отпуска», нажмите «Новая заявка», укажите даты и тип отпуска. Заявка уйдёт руководителю на согласование.</p>
+          </div>
+        </article>
+
+        <article class="accordion__item">
+          <h3 class="accordion__header">
+            <button type="button" class="accordion__trigger" aria-expanded="false" aria-controls="acc3" id="acc3-trigger">
+              <span>Кто может видеть зарплаты?</span>
+              <span class="accordion__icon" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="accordion__panel" id="acc3" role="region" aria-labelledby="acc3-trigger" hidden>
+            <p>Доступ к зарплатным данным имеют только сотрудники People Ops и Executive. Остальные видят только свою зарплату в личном профиле.</p>
+          </div>
+        </article>
+      </section>
+    </aside>
+
+    <!-- ============ ОСНОВНАЯ ОБЛАСТЬ ============ -->
+    <main class="app-main" id="main">
+      <!-- Фильтры -->
+      <section class="filters" aria-labelledby="filters-title">
+        <h2 id="filters-title" class="visually-hidden">Фильтры</h2>
+        <form class="filters__form" id="filtersForm" novalidate>
+          <label class="field">
+            <span class="field__label">Поиск</span>
+            <input class="input" type="search" name="search" placeholder="Имя, должность, ID..." autocomplete="off" />
+          </label>
+          <label class="field">
+            <span class="field__label">Отдел</span>
+            <select class="select" name="department">
+              <option value="">Все отделы</option>
+              <option>Engineering</option>
+              <option>People Ops</option>
+              <option>Design</option>
+              <option>Marketing</option>
+              <option>Sales</option>
+              <option>Finance</option>
+              <option>Analytics</option>
+              <option>Operations</option>
+              <option>Executive</option>
+            </select>
+          </label>
+          <fieldset class="field field--checks">
+            <legend class="field__label">Статус</legend>
+            <label class="checkbox"><input type="checkbox" name="status" value="active" /><span>Активен</span></label>
+            <label class="checkbox"><input type="checkbox" name="status" value="probation" /><span>Испытательный</span></label>
+            <label class="checkbox"><input type="checkbox" name="status" value="onboarding" /><span>Онбординг</span></label>
+            <label class="checkbox"><input type="checkbox" name="status" value="vacation" /><span>В отпуске</span></label>
+          </fieldset>
+          <fieldset class="field field--radios">
+            <legend class="field__label">Вид</legend>
+            <label class="radio"><input type="radio" name="viewMode" value="cards" checked /><span>Карточки</span></label>
+            <label class="radio"><input type="radio" name="viewMode" value="table" /><span>Таблица</span></label>
+          </fieldset>
+          <button class="btn btn--secondary" type="reset" id="resetFilters">Сбросить</button>
+        </form>
+      </section>
+
+      <!-- Заголовок + табы -->
+      <section class="view" aria-labelledby="viewTitle">
+        <header class="view__header">
+          <h1 id="viewTitle" class="view__title">Сотрудники</h1>
+          <p class="view__subtitle" id="viewSubtitle">База сотрудников компании</p>
+          <button class="btn btn--primary" type="button" id="addEmployeeBtn" style="margin-top: var(--space-3)">
+            <span aria-hidden="true">＋</span> Добавить сотрудника
+          </button>
+        </header>
+
+        <div class="tabs" id="viewTabs">
+          <div class="tabs__list" role="tablist" aria-label="Разделы платформы">
+            <button class="tabs__tab is-active" role="tab" id="tab-employees"
+                    aria-controls="tabPanel" aria-selected="true" tabindex="0"
+                    data-view="employees">Сотрудники</button>
+            <button class="tabs__tab" role="tab" id="tab-onboarding"
+                    aria-controls="tabPanel" aria-selected="false" tabindex="-1"
+                    data-view="onboarding">Онбординг</button>
+            <button class="tabs__tab" role="tab" id="tab-vacations"
+                    aria-controls="tabPanel" aria-selected="false" tabindex="-1"
+                    data-view="vacations">Отпуска</button>
+            <button class="tabs__tab" role="tab" id="tab-structure"
+                    aria-controls="tabPanel" aria-selected="false" tabindex="-1"
+                    data-view="structure">Структура</button>
+          </div>
+
+          <!-- ОДНА общая панель; aria-labelledby меняется в JS -->
+          <div class="tabs__panel" role="tabpanel" id="tabPanel"
+               aria-labelledby="tab-employees" tabindex="0">
+            <div class="view__content" id="contentArea" aria-live="polite" aria-busy="false"></div>
+          </div>
+        </div>
+
+        <!-- Пагинация -->
+        <nav class="pagination" id="pagination" aria-label="Постраничная навигация" hidden>
+          <button class="pagination__btn" type="button" id="prevPage" aria-label="Предыдущая страница">←</button>
+          <span class="pagination__info" id="pageInfo" aria-live="polite">1 / 1</span>
+          <button class="pagination__btn" type="button" id="nextPage" aria-label="Следующая страница">→</button>
+        </nav>
+      </section>
+
+      <!-- Таблица сотрудников -->
+      <section class="table-section" aria-labelledby="tableTitle">
+        <h2 id="tableTitle" class="section-title">Все сотрудники (таблица)</h2>
+        <div class="table-wrap" id="tableArea"></div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <p>© 2024 HR-платформа «Команда». Все права защищены.</p>
+      <address>Москва, ул. Тверская, 1 • <a href="mailto:hr@teamhr.ru">hr@teamhr.ru</a></address>
+    </footer>
+  </div>
+
+  <!-- ============ МОДАЛЬНОЕ ОКНО ПРОСМОТРА ============ -->
+  <div class="modal" id="modal" hidden aria-hidden="true" role="dialog" aria-modal="true"></div>
+
+  <!-- ============ МОДАЛЬНОЕ ОКНО ФОРМЫ ============ -->
+  <div class="modal" id="formModal" hidden aria-hidden="true" role="dialog" aria-modal="true">
+    <div class="modal__content" role="document">
+      <header class="modal__header">
+        <h2 class="modal__title" id="formModalTitle">Добавить сотрудника</h2>
+        <button class="modal__close btn-icon" type="button" id="formModalClose" aria-label="Закрыть форму">✕</button>
+      </header>
+      <form class="modal__body form" id="employeeForm" novalidate>
+        <div class="form__row">
+          <div class="field" id="field-firstName">
+            <label class="field__label" for="firstName">Имя *</label>
+            <input class="input" id="firstName" name="firstName" type="text" required minlength="2" maxlength="40" autocomplete="given-name" aria-describedby="err-firstName" />
+            <p class="form__error" id="err-firstName" role="alert" aria-live="assertive"></p>
+          </div>
+          <div class="field" id="field-lastName">
+            <label class="field__label" for="lastName">Фамилия *</label>
+            <input class="input" id="lastName" name="lastName" type="text" required minlength="2" maxlength="40" autocomplete="family-name" aria-describedby="err-lastName" />
+            <p class="form__error" id="err-lastName" role="alert" aria-live="assertive"></p>
+          </div>
+        </div>
+        <div class="field" id="field-email">
+          <label class="field__label" for="email">Email *</label>
+          <input class="input" id="email" name="email" type="email" required autocomplete="email" aria-describedby="err-email" />
+          <p class="form__error" id="err-email" role="alert" aria-live="assertive"></p>
+        </div>
+        <div class="field" id="field-title">
+          <label class="field__label" for="jobTitle">Должность *</label>
+          <input class="input" id="jobTitle" name="title" type="text" required minlength="3" maxlength="60" aria-describedby="err-title" />
+          <p class="form__error" id="err-title" role="alert" aria-live="assertive"></p>
+        </div>
+        <div class="field" id="field-department">
+          <label class="field__label" for="department">Отдел *</label>
+          <select class="select" id="department" name="department" required aria-describedby="err-department">
+            <option value="">— выберите —</option>
+            <option>Engineering</option>
+            <option>People Ops</option>
+            <option>Design</option>
+            <option>Marketing</option>
+            <option>Sales</option>
+            <option>Finance</option>
+            <option>Analytics</option>
+            <option>Operations</option>
+            <option>Executive</option>
+          </select>
+          <p class="form__error" id="err-department" role="alert" aria-live="assertive"></p>
+        </div>
+      </form>
+      <footer class="modal__footer">
+        <button class="btn btn--secondary" type="button" id="formCancel">Отмена</button>
+        <button class="btn btn--primary" type="submit" form="employeeForm" id="formSubmit">Сохранить</button>
+      </footer>
+    </div>
+  </div>
+
+  <!-- ============ КОНТЕЙНЕР TOAST ============ -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="false"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
